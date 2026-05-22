@@ -11,6 +11,8 @@ type TodayInfo = {
   sunset: string;
   old_calendar: string;
   rokuyo: string;
+  moon_age: number;
+  moon_phase_name: string;
   sekki24: string;
   okinawa_event: string;
   tide: string;
@@ -115,6 +117,8 @@ export default function Page() {
               <dt>日の出 / 日の入</dt><dd>{info.sunrise} / {info.sunset}</dd>
               <dt>旧暦</dt><dd>{info.old_calendar}</dd>
               <dt>六曜</dt><dd>{info.rokuyo}</dd>
+              <dt>月の満ち欠け</dt><dd>{info.moon_phase_name}</dd>
+              <dt>月齢</dt><dd>{info.moon_age.toFixed(1)}</dd>
               <dt>二十四節気</dt><dd>{info.sekki24}</dd>
               <dt>沖縄行事</dt><dd>{info.okinawa_event}</dd>
               <dt>潮汐</dt><dd>{info.tide}</dd>

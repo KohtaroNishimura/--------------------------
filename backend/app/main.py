@@ -63,6 +63,8 @@ class TodayInfo(BaseModel):
     sunset: str
     old_calendar: str
     rokuyo: str
+    moon_age: float
+    moon_phase_name: str
     sekki24: str
     okinawa_event: str
     tide: str
@@ -506,6 +508,70 @@ def calc_tide_from_moon_age(dt: datetime) -> str:
     return "中潮"
 
 
+def calc_moon_age(dt: datetime) -> float:
+    return round(float(moon.phase(dt.date())), 1)
+
+
+def moon_phase_name_from_age(age: float) -> str:
+    if age < 1.0 or age >= 29.0:
+        return "新月"
+    if age < 2.0:
+        return "二日月"
+    if age < 3.0:
+        return "三日月"
+    if age < 4.0:
+        return "四日月"
+    if age < 5.0:
+        return "夕月"
+    if age < 6.0:
+        return "六日月"
+    if age < 7.0:
+        return "七日月"
+    if age < 8.0:
+        return "上弦前の月"
+    if age < 9.0:
+        return "上弦の月"
+    if age < 10.0:
+        return "九夜月"
+    if age < 11.0:
+        return "十日夜の月"
+    if age < 12.0:
+        return "宵月"
+    if age < 13.0:
+        return "十三夜月"
+    if age < 14.0:
+        return "小望月"
+    if age < 15.0:
+        return "待宵月"
+    if age < 16.0:
+        return "満月"
+    if age < 17.0:
+        return "十六夜"
+    if age < 18.0:
+        return "立待月"
+    if age < 19.0:
+        return "居待月"
+    if age < 20.0:
+        return "寝待月"
+    if age < 21.0:
+        return "更待月"
+    if age < 22.0:
+        return "下弦前の月"
+    if age < 23.0:
+        return "下弦の月"
+    if age < 24.0:
+        return "有明月"
+    if age < 25.0:
+        return "二十五星"
+    if age < 26.0:
+        return "二十六夜月"
+    if age < 27.0:
+        return "二十七夜月"
+    if age < 28.0:
+        return "残月"
+    return "晦日月"
+
+
 def pick_okinawa_event(dt: datetime) -> str:
     master = load_events_master()
     lunar = cnlunar.Lunar(dt.replace(tzinfo=None))
@@ -555,6 +621,8 @@ async def get_today_info() -> TodayInfo:
         pass
 
     old_calendar, sekki24 = format_old_calendar_info(now)
+    moon_age = calc_moon_age(now)
+    moon_phase_name = moon_phase_name_from_age(moon_age)
     okinawa_event = pick_okinawa_event(now)
     events = await build_daily_events(now, okinawa_event)
     if not events:
@@ -584,6 +652,8 @@ async def get_today_info() -> TodayInfo:
         sunset=sunset,
         old_calendar=old_calendar,
         rokuyo=calc_rokuyo(now),
+        moon_age=moon_age,
+        moon_phase_name=moon_phase_name,
         sekki24=sekki24,
         okinawa_event=okinawa_event,
         tide=calc_tide_from_moon_age(now),
@@ -606,6 +676,7 @@ def build_local_post(info: TodayInfo) -> str:
         "はいさい☀️\n"
         f"{season_line}\n"
         f"やんばるは{info.weather}、最高気温{info.temperature_c:.0f}℃予報です。\n"
+        f"二十四節気は「{info.sekki24}」、月は「{info.moon_phase_name}」の頃です。\n"
         f"{info.post_strategy.suggested_copy}\n"
         f"{info.location}で、あちこーこーのたこ焼きを焼いてお待ちしています🐙🔥\n\n"
         "【営業時間】\n"
@@ -634,7 +705,7 @@ def build_prompt(info: TodayInfo) -> str:
 - 2行目付近で「今日は #〇〇の日」を自然に入れる
 - 沖縄行事がなければ、全国の記念日（eventsの最上位）を #〇〇の日 として使う
 - 「【営業時間】」の見出しを入れる
-- 旧暦・二十四節気は内部参照のみ。本文には無理に入れない
+- 農業関係者に有益になるよう、本文に「二十四節気」または「月齢」を自然に1つ以上入れる
 
 投稿スタイル:
 {STYLE_HINT}
@@ -646,6 +717,8 @@ def build_prompt(info: TodayInfo) -> str:
 - 日の出/日の入: {info.sunrise}/{info.sunset}
 - 旧暦: {info.old_calendar}
 - 六曜: {info.rokuyo}
+- 月の満ち欠け: {info.moon_phase_name}
+- 月齢: {info.moon_age:.1f}
 - 二十四節気: {info.sekki24}
 - 沖縄行事: {info.okinawa_event}
 - 潮汐: {info.tide}
