@@ -442,10 +442,35 @@ def build_seasonal_produce(dt: datetime) -> list[ProduceItem]:
     ]
 
 
+def select_priority_day_tag(info: TodayInfo) -> str:
+    preferred_categories = {
+        "takoyaki",
+        "agriculture",
+        "ja_agri",
+        "local_yambaru",
+        "local_okinawa",
+    }
+    for event in info.events:
+        if event.category in preferred_categories:
+            return event.name
+    if info.seasonal_produce:
+        return f"{info.seasonal_produce[0].name}"
+    return "やんばる食材"
+
+
 def build_post_strategy(events: list[EventItem], produce: list[ProduceItem], location: str) -> PostStrategy:
     produce_text = produce[0].name if produce else "旬の島野菜"
     suggested = f"{produce_text}の季節感も一緒に楽しめる一日に。"
-    primary = events[0].name if events else "記念日"
+    preferred_categories = {
+        "takoyaki",
+        "agriculture",
+        "ja_agri",
+        "local_yambaru",
+        "local_okinawa",
+    }
+    primary = next((e.name for e in events if e.category in preferred_categories), "")
+    if not primary:
+        primary = events[0].name if events else f"{produce_text}"
     return PostStrategy(primary_hashtag=f"#{primary}", suggested_copy=suggested)
 
 
@@ -666,10 +691,7 @@ async def get_today_info() -> TodayInfo:
 
 
 def build_local_post(info: TodayInfo) -> str:
-    if info.events:
-        day_tag = info.events[0].name
-    else:
-        day_tag = "記念日"
+    day_tag = select_priority_day_tag(info)
     season_line = f"今日は #{day_tag} ですね。"
 
     return (
@@ -703,7 +725,8 @@ def build_prompt(info: TodayInfo) -> str:
 - 沖縄らしいやわらかい言い回しを入れる
 - ハッシュタグは最後に3〜5個
 - 2行目付近で「今日は #〇〇の日」を自然に入れる
-- 沖縄行事がなければ、全国の記念日（eventsの最上位）を #〇〇の日 として使う
+- #〇〇の日 は、events内で「沖縄・やんばる」「農業」「飲食/たこ焼き」系カテゴリを最優先で選ぶ
+- 上記が弱い場合は、旬の農産物（seasonal_produce）を使って #〇〇の日 を自然に補完する
 - 「【営業時間】」の見出しを入れる
 - 農業関係者に有益になるよう、本文に「二十四節気」または「月齢」を自然に1つ以上入れる
 
@@ -725,6 +748,7 @@ def build_prompt(info: TodayInfo) -> str:
 - 今日の主要イベント: {[e.model_dump() for e in info.events]}
 - 旬の農産物: {[p.model_dump() for p in info.seasonal_produce]}
 - 投稿戦略: {info.post_strategy.model_dump()}
+- #〇〇の日の推奨: #{select_priority_day_tag(info)}
 - 出店場所: {info.location}
 - 営業時間: {info.business_hours}
 """.strip()
