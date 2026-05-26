@@ -453,9 +453,9 @@ def select_priority_day_tag(info: TodayInfo) -> str:
     for event in info.events:
         if event.category in preferred_categories:
             return event.name
-    if info.seasonal_produce:
-        return f"{info.seasonal_produce[0].name}"
-    return "やんばる食材"
+    if info.events:
+        return info.events[0].name
+    return "記念日"
 
 
 def build_post_strategy(events: list[EventItem], produce: list[ProduceItem], location: str) -> PostStrategy:
@@ -470,7 +470,7 @@ def build_post_strategy(events: list[EventItem], produce: list[ProduceItem], loc
     }
     primary = next((e.name for e in events if e.category in preferred_categories), "")
     if not primary:
-        primary = events[0].name if events else f"{produce_text}"
+        primary = events[0].name if events else "記念日"
     return PostStrategy(primary_hashtag=f"#{primary}", suggested_copy=suggested)
 
 
@@ -726,7 +726,7 @@ def build_prompt(info: TodayInfo) -> str:
 - ハッシュタグは最後に3〜5個
 - 2行目付近で「今日は #〇〇の日」を自然に入れる
 - #〇〇の日 は、events内で「沖縄・やんばる」「農業」「飲食/たこ焼き」系カテゴリを最優先で選ぶ
-- 上記が弱い場合は、旬の農産物（seasonal_produce）を使って #〇〇の日 を自然に補完する
+- 上記が弱い場合は、eventsの最上位を #〇〇の日 として使う
 - 「【営業時間】」の見出しを入れる
 - 農業関係者に有益になるよう、本文に「二十四節気」または「月齢」を自然に1つ以上入れる
 
