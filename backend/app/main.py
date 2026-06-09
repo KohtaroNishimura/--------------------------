@@ -1,6 +1,6 @@
 import os
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -199,6 +199,27 @@ SEKKI_JA_MAP = {
     "大雪": "大雪",
     "冬至": "冬至",
 }
+
+
+def solar_term_to_ja(term: str) -> str:
+    return SEKKI_JA_MAP.get(term, term)
+
+
+def current_solar_term_ja(dt: datetime) -> str:
+    """Return the solar term period containing dt, not the next upcoming term."""
+    base = dt.replace(tzinfo=None)
+    lunar = cnlunar.Lunar(base)
+    if lunar.todaySolarTerms != "无":
+        return solar_term_to_ja(lunar.todaySolarTerms)
+
+    # cnlunar exposes the next term, but posts need the active term period.
+    # Solar terms are roughly 15 days apart, so scanning 20 days back is enough.
+    for days_back in range(1, 21):
+        prev_lunar = cnlunar.Lunar(base - timedelta(days=days_back))
+        if prev_lunar.todaySolarTerms != "无":
+            return solar_term_to_ja(prev_lunar.todaySolarTerms)
+
+    return solar_term_to_ja(lunar.nextSolarTerm)
 
 
 OKINAWA_EVENTS = [
@@ -489,12 +510,7 @@ def format_old_calendar_info(dt: datetime) -> tuple[str, str]:
     lunar = cnlunar.Lunar(dt.replace(tzinfo=None))
     leap = "閏" if lunar.isLunarLeapMonth else ""
     old_calendar = f"{leap}{lunar.lunarMonthCn}{lunar.lunarDayCn}"
-    if lunar.todaySolarTerms != "无":
-        sekki = SEKKI_JA_MAP.get(lunar.todaySolarTerms, lunar.todaySolarTerms)
-    else:
-        term = SEKKI_JA_MAP.get(lunar.nextSolarTerm, lunar.nextSolarTerm)
-        sekki = term
-    return old_calendar, sekki
+    return old_calendar, current_solar_term_ja(dt)
 
 
 def calc_rokuyo(dt: datetime) -> str:
@@ -612,7 +628,7 @@ def pick_okinawa_event(dt: datetime) -> str:
                 return f"{name}。{detail}"
 
     for event in master.get("seasonal_events", []):
-        if str(event.get("solar_term", "")) == SEKKI_JA_MAP.get(lunar.todaySolarTerms, lunar.todaySolarTerms):
+        if str(event.get("solar_term", "")) == current_solar_term_ja(dt):
             name = str(event.get("name", ""))
             detail = str(event.get("description", ""))
             if name and detail:
