@@ -227,16 +227,7 @@ OKINAWA_EVENTS = [
     ((1, 2), "初売り", "買い物客が多い時期。食べ歩きのおやつ需要が高まりやすい日。"),
     ((1, 17), "ジュリ馬", "名護の伝統行事。地域のにぎわいが高まる節目の日。"),
     ((2, 3), "節分", "季節の変わり目。福を呼び込む願いを込める日。"),
-    ((3, 3), "浜下り", "海辺で無病息災を願う沖縄の行事。春の海風を感じる頃。"),
-    ((4, 3), "清明祭（シーミー）", "先祖を敬い家族で集う沖縄の大切な時期。"),
-    ((5, 4), "ユッカヌヒー（ハーリー）", "海の安全と豊漁を願う、港がにぎわう伝統行事。"),
-    ((7, 13), "旧盆（ウンケー）", "ご先祖を迎える日。家族で過ごす時間を大切にする頃。"),
-    ((7, 14), "旧盆（ナカビ）", "旧盆の中日。親族の行き来が増える時期。"),
-    ((7, 15), "旧盆（ウークイ）", "ご先祖を見送る日。夜のにぎわいが生まれやすい頃。"),
-    ((8, 10), "十五夜", "月を眺めて実りに感謝する頃。"),
-    ((9, 7), "重陽の節句（菊酒）", "長寿や健康を願う節目の日。"),
     ((12, 8), "事始め", "年末年始の準備を始める頃。"),
-    ((12, 24), "ムーチー", "家族の健康を願って鬼餅を作る、沖縄の冬の行事。"),
 ]
 
 EVENTS_MASTER_PATH = Path(__file__).resolve().parents[2] / "data" / "okinawa_events_master.json"
@@ -615,6 +606,16 @@ def moon_phase_name_from_age(age: float) -> str:
 
 def pick_okinawa_event(dt: datetime) -> str:
     master = load_events_master()
+
+    for event in master.get("solar_events", []):
+        month = int(event.get("month", -1))
+        day = int(event.get("day", -1))
+        if (month, day) == (dt.month, dt.day):
+            name = str(event.get("name", ""))
+            detail = str(event.get("description", ""))
+            if name and detail:
+                return f"{name}。{detail}"
+
     lunar = cnlunar.Lunar(dt.replace(tzinfo=None))
     lunar_key = (lunar.lunarMonth, lunar.lunarDay)
 
@@ -707,6 +708,17 @@ async def get_today_info() -> TodayInfo:
 
 
 def build_local_post(info: TodayInfo) -> str:
+    if info.okinawa_event.startswith("慰霊の日。"):
+        return (
+            "本日6月23日は、慰霊の日です。\n\n"
+            "沖縄戦で亡くなられたすべての方々を追悼し、\n"
+            "平和への祈りを捧げます。\n"
+            "正午には1分間の黙とうを。\n\n"
+            f"本日は{info.location}にて、{info.business_hours}の営業予定です。\n"
+            "どうぞ穏やかな一日をお過ごしください。\n\n"
+            "#慰霊の日 #沖縄 #平和への祈り"
+        )
+
     day_tag = select_priority_day_tag(info)
     season_line = f"今日は #{day_tag} ですね。"
 
@@ -726,6 +738,29 @@ def build_local_post(info: TodayInfo) -> str:
 
 
 def build_prompt(info: TodayInfo) -> str:
+    if info.okinawa_event.startswith("慰霊の日。"):
+        post_style = "追悼と平和への祈りを中心にした、静かで誠実な告知。"
+        event_rules = """
+- 日本語、読みやすい改行、220文字以内
+- ハッシュタグは最後に「#慰霊の日」を含む2〜3個
+- 本日は慰霊の日。冒頭で戦没者への追悼と恒久平和への祈りを伝える
+- 明るい販促表現、絵文字、食欲をあおる表現、「〇〇の日ですね」は使わない
+- 営業情報は後半に控えめに記載する
+- 正午の1分間の黙とうを自然に案内する
+"""
+    else:
+        post_style = STYLE_HINT
+        event_rules = """
+- 日本語、読みやすい改行、220文字前後
+- 営業情報と「【営業時間】」の見出しを必ず入れる
+- 沖縄らしいやわらかい言い回しを入れる
+- ハッシュタグは最後に3〜5個
+- 2行目付近で「今日は #〇〇の日」を自然に入れる
+- #〇〇の日 は、events内で「沖縄・やんばる」「農業」「飲食/たこ焼き」系カテゴリを最優先で選ぶ
+- 上記が弱い場合は、eventsの最上位を #〇〇の日 として使う
+- 農業関係者に有益になるよう、本文に「二十四節気」または「月齢」を自然に1つ以上入れる
+"""
+
     return f"""
 あなたは「やんばる あちこーこー たこ焼き」のSNS担当です。
 
@@ -734,20 +769,10 @@ def build_prompt(info: TodayInfo) -> str:
 - 地域密着・焼きたて感・親しみを自然に伝える
 
 条件:
-- 日本語
-- 読みやすい改行
-- 220文字前後
-- 営業情報は必ず入れる
-- 沖縄らしいやわらかい言い回しを入れる
-- ハッシュタグは最後に3〜5個
-- 2行目付近で「今日は #〇〇の日」を自然に入れる
-- #〇〇の日 は、events内で「沖縄・やんばる」「農業」「飲食/たこ焼き」系カテゴリを最優先で選ぶ
-- 上記が弱い場合は、eventsの最上位を #〇〇の日 として使う
-- 「【営業時間】」の見出しを入れる
-- 農業関係者に有益になるよう、本文に「二十四節気」または「月齢」を自然に1つ以上入れる
+{event_rules}
 
 投稿スタイル:
-{STYLE_HINT}
+{post_style}
 
 今日の情報:
 - 日付: {info.date}（{info.weekday}）

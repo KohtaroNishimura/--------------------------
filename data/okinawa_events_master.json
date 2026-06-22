@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "okinawa-events-master",
-    "version": 2,
-    "last_verified": "2026-05-15",
-    "notes": "okinawa_event判定には lunar_events と seasonal_events のみを利用。yambaru_reference_events は参考情報として保持し、沖縄行事判定には使用しない。"
+    "version": 3,
+    "last_verified": "2026-06-23",
+    "notes": "okinawa_event判定には solar_events、lunar_events、seasonal_eventsを利用。yambaru_reference_eventsは参考情報として保持する。"
   },
   "sources": [
     {
@@ -35,9 +35,51 @@
       "title": "第63回名護さくら祭り開催について｜名護市役所",
       "url": "https://www.city.nago.okinawa.jp/articles/2026012300035/",
       "verified_at": "2026-05-15"
+    },
+    {
+      "title": "令和8年沖縄全戦没者追悼式の開催｜沖縄県公式ホームページ",
+      "url": "https://www.pref.okinawa.jp/kyoiku/seikatufukushi/1006765/1039832.html",
+      "verified_at": "2026-06-23"
+    },
+    {
+      "title": "旧暦行事カレンダー 旧暦1月～3月｜おきなわ物語",
+      "url": "https://www.okinawastory.jp/feature/kurashi/calendar1_3",
+      "verified_at": "2026-06-23"
+    },
+    {
+      "title": "旧暦行事カレンダー 旧暦4月～6月｜おきなわ物語",
+      "url": "https://www.okinawastory.jp/feature/kurashi/calendar4_6",
+      "verified_at": "2026-06-23"
+    },
+    {
+      "title": "旧暦行事カレンダー 旧暦7月～9月｜おきなわ物語",
+      "url": "https://www.okinawastory.jp/feature/kurashi/calendar7_9",
+      "verified_at": "2026-06-23"
+    },
+    {
+      "title": "旧暦行事カレンダー 旧暦10月～12月｜おきなわ物語",
+      "url": "https://www.okinawastory.jp/feature/kurashi/calendar10_12",
+      "verified_at": "2026-06-23"
+    }
+  ],
+  "solar_events": [
+    {
+      "month": 6,
+      "day": 23,
+      "name": "慰霊の日",
+      "description": "沖縄戦の戦没者を追悼し、恒久平和を祈る沖縄県民にとって大切な日。正午から1分間の黙とうが呼びかけられています。",
+      "area": "沖縄県内",
+      "tone": "solemn"
     }
   ],
   "lunar_events": [
+    {
+      "lunar_month": 1,
+      "lunar_day": 1,
+      "name": "旧正月（ソーグヮチ）",
+      "description": "年始めに無病息災と繁栄を祈る沖縄の旧正月。",
+      "area": "沖縄県内"
+    },
     {
       "lunar_month": 1,
       "lunar_day": 16,
@@ -50,6 +92,55 @@
       "lunar_day": 3,
       "name": "浜下り（ハマウリ）",
       "description": "海辺で身を清め、健康を祈願する伝統行事。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 4,
+      "lunar_day": 15,
+      "name": "畦払い（アブシバレー）",
+      "description": "田畑の害虫を払い、農作物の無事を願う伝統行事。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 5,
+      "lunar_day": 4,
+      "name": "四日の日（ユッカヌヒー）・ハーリー",
+      "description": "爬龍船競漕を行い、豊漁と航海安全を祈願する日。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 5,
+      "lunar_day": 5,
+      "name": "五月五日（グングヮチグニチ）",
+      "description": "アマガシなどを供え、健康と安全を祈願する日。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 5,
+      "lunar_day": 15,
+      "name": "五月ウマチー",
+      "description": "稲の初穂を供え、豊作を祈願する日。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 6,
+      "lunar_day": 15,
+      "name": "六月ウマチー",
+      "description": "稲の収穫に感謝し、豊作や地域の繁栄を祈願する日。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 6,
+      "lunar_day": 25,
+      "name": "六月カシチー",
+      "description": "新米のおこわを供え、収穫を報告して感謝する日。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 7,
+      "lunar_day": 7,
+      "name": "沖縄の七夕",
+      "description": "墓を掃除し、ご先祖に旧盆が近いことを報告する日。",
       "area": "沖縄県内"
     },
     {
@@ -74,10 +165,52 @@
       "area": "沖縄県内"
     },
     {
+      "lunar_month": 8,
+      "lunar_day": 8,
+      "name": "米寿（トーカチ）",
+      "description": "数え年88歳の長寿を祝う沖縄の行事。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 8,
+      "lunar_day": 15,
+      "name": "八月十五日（ジュゥグヤー）",
+      "description": "フチャギを供え、家内安全や豊作に感謝しながら中秋の名月を眺める日。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 9,
+      "lunar_day": 7,
+      "name": "風車祭（カジマヤー）",
+      "description": "数え年97歳の長寿を地域や家族で祝う日。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 9,
+      "lunar_day": 9,
+      "name": "菊酒（チクザキ）",
+      "description": "菊の葉を浮かべた酒を供え、家内安全を祈願する重陽の節句。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 10,
+      "lunar_day": 1,
+      "name": "カママーイ（竈まわり）",
+      "description": "かまどや屋敷を清め、火災防止を祈願する日。",
+      "area": "沖縄県内"
+    },
+    {
       "lunar_month": 12,
       "lunar_day": 8,
       "name": "ムーチー（鬼餅）",
       "description": "月桃の葉で包んだ餅を供え、家族の健康を願う行事。",
+      "area": "沖縄県内"
+    },
+    {
+      "lunar_month": 12,
+      "lunar_day": 24,
+      "name": "御願解き（ウガンブトゥチ）",
+      "description": "屋敷を清め、火の神に一年の感謝を伝える日。",
       "area": "沖縄県内"
     }
   ],
